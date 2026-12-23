@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#211a43">
+  <meta name="description" content="Гайки, шеф! — головоломка про сортировку гаек и выполнение заказов. Собирай партии, закрывай смены, ставь рекорды.">
+  <title>Гайки, шеф! — головоломка про заказы</title>
+  <link rel="icon" type="image/png" href="assets/icons/icon-square-1024.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-square-1024.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ======= SVG sprite ======= -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="mascotMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd77a"/>
+      <stop offset=".55" stop-color="#f5b544"/>
+      <stop offset="1" stop-color="#c8871e"/>
+    </linearGradient>
+    <linearGradient id="steelGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9aa7bd"/>
+      <stop offset=".5" stop-color="#5b677d"/>
+      <stop offset="1" stop-color="#333d51"/>
+    </linearGradient>
+  </defs>
+
+  <symbol id="mascot" viewBox="0 0 120 120">
+    <ellipse cx="60" cy="111" rx="30" ry="5" fill="#000" opacity=".35"/>
+    <polygon points="60,9 103,34 103,84 60,109 17,84 17,34" fill="url(#mascotMetal)" stroke="#7a4d0d" stroke-width="3"/>
+    <circle cx="60" cy="63" r="27" fill="#151c2b"/>
+    <circle cx="60" cy="63" r="24" fill="#1d2638"/>
+    <path d="M31 40 Q60 10 89 40 L89 45 Q60 24 31 45 Z" fill="#f5b544" stroke="#8a5a10" stroke-width="2"/>
+    <rect x="53" y="10" width="15" height="10" rx="4" fill="#ffe4a4" stroke="#8a5a10" stroke-width="1.5"/>
+    <path d="M42 50 Q49 46 56 50" stroke="#8a5a10" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M64 50 Q71 46 78 50" stroke="#8a5a10" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="50" cy="60" r="4.4" fill="#fff"/>
+    <circle cx="70" cy="60" r="4.4" fill="#fff"/>
+    <circle cx="51" cy="61" r="2.1" fill="#121824"/>
+    <circle cx="71" cy="61" r="2.1" fill="#121824"/>
+    <path d="M50 73 Q60 81 70 73" stroke="#ffd77a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="40" cy="70" r="3.4" fill="#e8873c" opacity=".55"/>
+    <circle cx="80" cy="70" r="3.4" fill="#e8873c" opacity=".55"/>
+  </symbol>
+
+  <symbol id="i-coin" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9.2" fill="#f5b544" stroke="#8a5a10" stroke-width="1.6"/>
+    <polygon points="12,6.4 16.8,9.2 16.8,14.8 12,17.6 7.2,14.8 7.2,9.2" fill="#fff0c7" stroke="#8a5a10" stroke-width="1"/>
+    <circle cx="12" cy="12" r="2.1" fill="#8a5a10"/>
+  </symbol>
+  <symbol id="i-star" viewBox="0 0 24 24">
+    <path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3-5.8 3 1.1-6.5L2.6 9.4l6.5-.9z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24">
+    <rect x="4.5" y="10" width="15" height="11" rx="2.5" fill="currentColor"/>
+    <path d="M8 10V7.5a4 4 0 018 0V10" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="12" cy="15.5" r="1.7" fill="#1a2233"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24">
+    <path d="M14.5 5L8 12l6.5 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24">
+    <rect x="6" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/>
+    <rect x="13.5" y="5" width="4.5" height="14" rx="1.5" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24">
+    <path d="M9 5L4 10l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M4.5 10H14a5.5 5.5 0 010 11h-2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-hint" viewBox="0 0 24 24">
+    <path d="M12 2.8a6.6 6.6 0 00-4 11.9c.8.6 1.2 1.4 1.3 2.3h5.4c.1-.9.5-1.7 1.3-2.3a6.6 6.6 0 00-4-11.9z" fill="currentColor"/>
+    <rect x="9.2" y="18.4" width="5.6" height="2" rx="1" fill="currentColor"/>
+    <rect x="10" y="21" width="4" height="1.4" rx=".7" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24">
+    <path d="M4 9.5h3.5L13 5v14L7.5 14.5H4z" fill="currentColor"/>
+    <path d="M16 8.5a5 5 0 010 7M18.7 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24">
+    <path d="M4 9.5h3.5L13 5v14L7.5 14.5H4z" fill="currentColor"/>
+    <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M4.5 12.5l5 5L19.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-share" viewBox="0 0 24 24">
+    <path d="M12 3v12M8 6.5L12 2.5l4 4M5 12v7.5a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 19.5V12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24">
+    <path d="M7 4.5l12 7.5-12 7.5z" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<div id="app" class="app">
+
+  <!-- ================= ГЛАВНАЯ ================= -->
+  <section class="screen home" data-screen="home">
+    <div class="home-glow" aria-hidden="true"></div>
+    <div class="home-lamp" aria-hidden="true"><span class="lamp-cord"></span><span class="lamp-bulb"></span></div>
+
+    <header class="home-top">
+      <div class="home-wallet">
+        <div class="coin-pill" id="home-coins" title="Монеты">
+          <svg class="ico"><use href="#i-coin"/></svg><span id="home-coin-value">60</span>
+        </div>
+        <button class="icon-btn coin-add" id="btn-shop" aria-label="Магазин монет" title="Магазин" hidden>
+          <svg class="ico"><use href="#i-plus"/></svg>
+        </button>
+      </div>
+      <button class="icon-btn" id="btn-sound-home" aria-label="Звук">
+        <svg class="ico"><use href="#i-sound"/></svg>
+      </button>
+    </header>
+
+    <div class="home-hero">
+      <div class="logo-wrap">
+        <div class="logo-kicker"><span></span>СОРТИРОВОЧНЫЙ ЦЕХ<span></span></div>
+        <h1 class="logo">ГАЙКИ,<br><em>ШЕФ!</em></h1>
+        <p class="logo-sub">Собери заказы. Отправь партии.<br>Не подведи смену.</p>
+      </div>
+      <div class="mascot mascot-home" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><use href="#mascot"/></svg>
+        <span class="mascot-shadow"></span>
+      </div>
+    </div>
+
+    <div class="home-actions">
+      <button class="btn btn-primary btn-continue" id="btn-continue">
+        <svg class="ico"><use href="#i-play"/></svg>
+        <span class="btn-main">Продолжить</span>
+        <small id="continue-label">Смена 1</small>
+      </button>
+      <div class="row row-2">
+        <button class="btn btn-soft" id="btn-levels">Смены</button>
+        <button class="btn btn-soft" id="btn-endless">
+          Бесконечная
+        </button>
+      </div>
+      <div class="row row-2">
+        <button class="btn btn-ghost" id="btn-daily">
+          Смена дня <span class="dot" id="daily-dot" hidden></span>
+        </button>
+        <button class="btn btn-ghost" id="btn-howto">Как играть</button>
+      </div>
+    </div>
+
+    <footer class="home-foot">
+      <span class="foot-stars"><svg class="ico"><use href="#i-star"/></svg><span id="home-stars">0 / 180</span></span>
+      <span class="foot-sep"></span>
+      <span id="home-best">Рекорд: 0</span>
+      <span class="foot-sep"></span>
+      <span class="version" id="version"></span>
+    </footer>
+  </section>
+
+  <!-- ================= СПИСОК СМЕН ================= -->
+  <section class="screen levels" data-screen="levels">
+    <header class="subhead">
+      <button class="icon-btn" data-back="home" aria-label="Назад">
+        <svg class="ico"><use href="#i-back"/></svg>
+      </button>
+      <div class="subhead-title">
+        <h2>Смены</h2>
+        <p id="levels-progress">0 из 60 смен</p>
+      </div>
+      <div class="coin-pill small">
+        <svg class="ico"><use href="#i-coin"/></svg><span id="levels-coins">60</span>
+      </div>
+    </header>
+    <div class="chapters" id="chapters"></div>
+  </section>
+
+  <!-- ================= ИГРА ================= -->
+  <section class="screen game" data-screen="game">
+    <header class="game-head">
+      <button class="icon-btn" id="btn-pause" aria-label="Пауза">
+        <svg class="ico"><use href="#i-pause"/></svg>
+      </button>
+      <div class="game-title">
+        <span id="game-mode">СМЕНА 01</span>
+        <small id="game-chapter">Цех новичков</small>
+      </div>
+      <div class="coin-pill small" id="game-coins" title="Монеты">
+        <svg class="ico"><use href="#i-coin"/></svg><span id="coin-value">60</span>
+        <em id="coin-earned"></em>
+      </div>
+    </header>
+
+    <div class="orders" id="orders" aria-label="Заказы смены"></div>
+
+    <div class="board-wrap" id="board-wrap">
+      <canvas id="board" aria-label="Игровое поле с болтами и гайками"></canvas>
+      <div class="mascot-tip" id="mascot-tip">
+        <div class="tip-avatar"><svg viewBox="0 0 120 120"><use href="#mascot"/></svg></div>
+        <div class="tip-text" id="tip-text"></div>
+      </div>
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+
+    <footer class="game-foot">
+      <button class="power" id="btn-undo" aria-label="Отменить ход">
+        <span class="power-ico"><svg class="ico"><use href="#i-undo"/></svg></span>
+        <span class="power-label">Отменить</span>
+        <span class="power-badge" id="undo-count">3</span>
+      </button>
+      <button class="power" id="btn-hint" aria-label="Подсказка">
+        <span class="power-ico"><svg class="ico"><use href="#i-hint"/></svg></span>
+        <span class="power-label">Подсказка</span>
+        <span class="power-badge" id="hint-count">2</span>
+      </button>
+      <button class="power" id="btn-extra" aria-label="Добавить болт">
+        <span class="power-ico"><svg class="ico"><use href="#i-plus"/></svg></span>
+        <span class="power-label">Болт</span>
+        <span class="power-badge" id="extra-price">50</span>
+      </button>
+      <div class="moves-pill" id="moves-pill">
+        <span class="moves-label">Ходы</span>
+        <b id="moves-value">0</b>
+        <span id="par-value">/ 17</span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ================= МОДАЛКИ ================= -->
+  <div class="overlay" id="modal-win" hidden>
+    <div class="modal win-modal" role="dialog" aria-modal="true" aria-labelledby="win-title">
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <div class="win-kicker" id="win-kicker">СМЕНА ЗАКРЫТА</div>
+      <h2 id="win-title">Заказы готовы!</h2>
+      <div class="stars" id="win-stars" aria-label="Звёзды">
+        <svg class="star" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+        <svg class="star" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+      </div>
+      <div class="win-stats">
+        <div><span>Ходы</span><b id="win-moves">0</b></div>
+        <div><span>Норма</span><b id="win-par">0</b></div>
+        <div><span>Монеты</span><b id="win-coins" class="gold">+0</b></div>
+      </div>
+      <p class="win-note" id="win-note"></p>
+      <button class="btn btn-ad win-ad" id="win-double" hidden>
+        <svg class="ico"><use href="#i-play"/></svg>
+        <span id="win-double-label">Удвоить награду</span>
+        <b>×2</b>
+      </button>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="win-next">Дальше</button>
+        <div class="row row-2">
+          <button class="btn btn-soft" id="win-replay">Повторить</button>
+          <button class="btn btn-ghost" id="win-home">В цех</button>
+        </div>
+        <button class="btn btn-ghost btn-share" id="win-share" hidden>
+          <svg class="ico"><use href="#i-share"/></svg> Скопировать результат
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-pause" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <button class="modal-x" data-close="pause" aria-label="Закрыть"><svg class="ico"><use href="#i-close"/></svg></button>
+      <h2 id="pause-title">Пауза</h2>
+      <p class="muted" id="pause-sub">Смена ждёт, шеф.</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="pause-resume">Продолжить</button>
+        <button class="btn btn-soft" id="pause-restart">Заново</button>
+        <button class="btn btn-soft" id="pause-howto">Как играть</button>
+        <button class="btn btn-ghost" id="pause-exit">Выйти в цех</button>
+      </div>
+      <button class="sound-row" id="pause-sound">
+        <svg class="ico"><use href="#i-sound"/></svg><span>Звук включён</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-howto" hidden>
+    <div class="modal howto-modal" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+      <button class="modal-x" data-close="howto" aria-label="Закрыть"><svg class="ico"><use href="#i-close"/></svg></button>
+      <div class="howto-head">
+        <h2 id="howto-title">Как играть</h2>
+        <p>Три правила цеха — и заказ готов.</p>
+      </div>
+      <ol class="howto-steps">
+        <li>
+          <span class="step-num">1</span>
+          <div><b>Подними гайку.</b> Нажми на верхнюю гайку на болте — она открутится.</div>
+          <div class="mini-nut-row"><span class="mini-nut c-red"></span><span class="mini-nut c-yellow"></span><span class="mini-nut c-blue"></span></div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div><b>Переставь её.</b> Нажми на другой болт. Ставить можно на любой цвет, если есть место.</div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div><b>Собери партию.</b> Четыре гайки одного цвета — и болт уедет в заказ. Заполни все заказы на доске.</div>
+          <div class="mini-order"><span class="mini-nut c-green"></span><span class="mini-order-x">×4</span><span class="mini-check">✓</span></div>
+        </li>
+      </ol>
+      <p class="howto-tip">Меньше ходов — больше звёзд. Подсказка и лишний болт всегда рядом, но сначала лучше подумать.</p>
+      <button class="btn btn-primary" id="howto-ok">Понятно, шеф!</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-confirm" hidden>
+    <div class="modal confirm-modal" role="dialog" aria-modal="true">
+      <h2 id="confirm-title">Выйти?</h2>
+      <p class="muted" id="confirm-text">Незавершённая смена не сохранится.</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="confirm-yes">Да</button>
+        <button class="btn btn-ghost" id="confirm-no">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-endless" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="endless-title">
+      <div class="win-kicker" id="endless-kicker">СМЕНА ОКОНЧЕНА</div>
+      <h2 id="endless-title">Конвейер встал</h2>
+      <p class="muted" id="endless-sub">Ходы закончились, но рекорд остался.</p>
+      <div class="win-stats">
+        <div><span>Смен</span><b id="endless-levels">0</b></div>
+        <div><span>Рекорд</span><b id="endless-best">0</b></div>
+        <div><span>Монеты</span><b id="endless-coins" class="gold">+0</b></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ad" id="endless-revive" hidden>
+          <svg class="ico"><use href="#i-play"/></svg>
+          <span id="endless-revive-label">Продолжить за рекламу</span>
+          <b>+5</b>
+        </button>
+        <button class="btn btn-primary" id="endless-retry">Ещё смена</button>
+        <button class="btn btn-ghost" id="endless-home">В цех</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-shop" hidden>
+    <div class="modal shop-modal" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <button class="modal-x" data-close="shop" aria-label="Закрыть"><svg class="ico"><use href="#i-close"/></svg></button>
+      <div class="win-kicker">ЦЕХОВАЯ КАССА</div>
+      <h2 id="shop-title">Магазин</h2>
+      <p class="muted shop-sub">Монеты за короткий ролик. Без подписок и скрытых списаний.</p>
+      <div class="shop-balance">
+        <span class="coin-pill small">
+          <svg class="ico"><use href="#i-coin"/></svg><b id="shop-coins">60</b>
+        </span>
+      </div>
+      <div class="shop-offer">
+        <div class="shop-offer-icon"><svg class="ico"><use href="#i-play"/></svg></div>
+        <div class="shop-offer-text">
+          <b>+<span id="shop-ad-reward">40</span> монет</b>
+          <span>Короткий ролик от Пикабу Игр</span>
+        </div>
+        <button class="btn btn-ad btn-compact" id="shop-ad-coins">Смотреть</button>
+      </div>
+      <p class="shop-limit" id="shop-ad-limit">Осталось сегодня: 4</p>
+      <p class="shop-footnote" id="shop-note">Реклама доступна на площадке Пикабу Игры.</p>
+    </div>
+  </div>
+
+  <div class="overlay loading-overlay" id="modal-loading" hidden>
+    <div class="loader-card"><span class="spinner"></span><span>Готовим смену…</span></div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/monetization.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
